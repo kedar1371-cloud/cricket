@@ -76,7 +76,8 @@
 <body>
 
 <div class="card" id="formCard">
-  <h1>Cricket Player Registration</h1>
+  <p style="text-align:center;font-weight:700;color:#0b5d3b;margin:0 0 6px;">Mobile Repair &amp; Accessories Association</p>
+ <h1>Cricket Player Registration</h1>
   <p class="sub">Please fill in all the details carefully. (<span class="req">*</span> = required)</p>
 
   <form id="regForm" novalidate>
@@ -99,7 +100,18 @@
       <div class="error" id="mobileErr">Please enter a valid 10-digit mobile number.</div>
     </div>
 
+        <div class="field">
+      <label for="jersey">Jersey Number <span class="req">*</span></label>
+      <input type="number" id="jersey" min="0" max="999" placeholder="Jersey number" />
+      <div class="error" id="jerseyErr">Please enter jersey number.</div>
+    </div>
+
     <div class="field">
+      <label for="cardNo">Association Card Number <span class="req">*</span></label>
+      <input type="text" id="cardNo" placeholder="Association card number" />
+      <div class="error" id="cardErr">Please enter association card number.</div>
+    </div>
+   <div class="field">
       <label for="role">Playing Role <span class="req">*</span></label>
       <select id="role">
         <option value="">-- Select --</option>
@@ -279,7 +291,9 @@
       ['battingErr', !!v.batting],
       ['bowlingErr', !!v.bowling],
       ['photoErr', !!v.photo],
-      ['proofErr', !!v.proof]
+      ['proofErr', !!v.proof],
+      ['jerseyErr', document.getElementById('jersey').value !== ''],
+      ['cardErr', document.getElementById('cardNo').value.trim() !== '']
     ];
 
     let ok = true;
@@ -364,6 +378,8 @@ fetch(SCRIPT_URL + '?action=fee')
       batting: d.batting,
       bowling: d.bowling,
       txn: document.getElementById('txnId').value.trim(),
+           jersey: document.getElementById('jersey').value.trim(),
+      card: document.getElementById('cardNo').value.trim(),
       photo: await toBase64(d.photo),
       proof: await toBase64(d.proof)
     };
