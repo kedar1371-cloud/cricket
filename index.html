@@ -154,7 +154,7 @@
       <div class="qr-box">
         <img id="qrImg" alt="Payment QR Code" onerror="this.alt='Place your QR image as qr.png in this folder';this.style.opacity='0.3';" />
         <p>Scan this QR code to make the payment</p>
-        <p class="amount">Fee: Rs. ____ (enter amount here)</p>
+        <p class="amount" id="feeText">Fee: Rs. ____</p>
       </div>
       <label for="paymentProof">Upload Payment Screenshot <span class="req">*</span></label>
       <div class="file-box">
@@ -330,7 +330,12 @@
   // Paste the Web App URL from Google Apps Script here
   const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwy_kQQJmPMxW1Ayfh11pGQ6BZu6QQ7MIitJCW7EKSnjhQrIBcQTM9OqGqszKu_8UIIJw/exec';
 
-  // Load the payment QR uploaded by the admin
+  // Load the fee set by the admin
+fetch(SCRIPT_URL + '?action=fee')
+  .then(r => r.json())
+  .then(d => { if (d.fee) document.getElementById('feeText').textContent = 'Fee: Rs. ' + d.fee; })
+  .catch(() => {});
+ // Load the payment QR uploaded by the admin
   fetch(SCRIPT_URL + '?action=qr')
     .then(r => r.json())
     .then(d => { if (d.qrUrl) document.getElementById('qrImg').src = d.qrUrl.replace('uc?export=view&id=', 'thumbnail?sz=w1000&id='); })
