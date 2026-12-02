@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin - Player Registrations</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #eef3f7; margin: 0; padding: 20px; color: #1f2933; }
+  .card { background: #fff; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  h1 { color: #0b5d3b; margin: 0 0 10px; font-size: 1.4rem; }
+  h2 { color: #0b5d3b; margin: 0 0 8px; font-size: 1.1rem; }
+  input[type="password"], input[type="file"] { padding: 10px; border: 1px solid #cbd2d9; border-radius: 8px; font-size: 1rem; margin: 0 8px 8px 0; max-width: 100%; }
+  button { padding: 10px 16px; background: #0b5d3b; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; margin: 0 8px 8px 0; }
+  button:hover { background: #084a2f; }
+  button:disabled { background: #9aa5b1; cursor: not-allowed; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { border-bottom: 1px solid #e4e7eb; padding: 8px; text-align: left; vertical-align: middle; white-space: nowrap; }
+  th { background: #f1f5f9; }
+  .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; }
+  .msg { margin-top: 8px; color: #52606d; font-size: 0.95rem; }
+  .err { color: #d64545; }
+  .hidden { display: none; }
+  a { color: #0b5d3b; }
+</style>
+</head>
+<body>
+
+<div class="card" id="loginCard">
+  <h1>Admin Login</h1>
+  <input type="password" id="pwd" placeholder="Admin password" />
+  <button id="loginBtn">Login</button>
+  <div class="msg err" id="loginErr"></div>
+</div>
+
+<div id="adminArea" class="hidden">
+  <div class="card">
+    <h1>Player Registrations</h1>
+    <p class="msg">Total players: <strong id="count">0</strong></p>
+    <button id="refreshBtn">Refresh</button>
+    <button id="exportBtn">Export to Excel</button>
+  </div>
+
+  <div class="card">
+    <h2>Payment QR Code</h2>
+    <p class="msg">Upload the QR code that players will see on the registration form.</p>
+    <input type="file" id="qrFile" accept="image/*" />
+    <button id="uploadQrBtn">Upload QR</button>
+    <div class="msg" id="qrMsg"></div>
+  </div>
+
+  <div class="card" style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Timestamp</th><th>Name</th><th>Age</th><th>Mobile</th>
+          <th>Playing Role</th><th>Batting Style</th><th>Bowling Style</th>
+          <th>Photo</th><th>Payment Proof</th><th>Transaction ID</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  // Paste the Web App URL from Google Apps Script here
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwy_kQQJmPMxW1Ayfh11pGQ6BZu6QQ7MIitJCW7EKSnjhQrIBcQTM9OqGqszKu_8UIIJw/exec';
+
+  let password = '';
+  let players = [];
+  const $ = id => document.getElementById(id);
+
+  function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[c]);
+  }
+
+  async function loadPlayers() {
+    const res = await fetch(SCRIPT_URL + '?action=players&password=' + encodeURIComponent(password));
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    players = data.players;
+    render();
+  }
+
+  function render() {
+    $('count').textContent = players.length;
+    $('rows').innerHTML = players.map((p, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${esc(p['Timestamp'])}</td>
+        <td>${esc(p['Name'])}</td>
+        <td>${esc(p['Age'])}</td>
+        <td>${esc(p['Mobile'])}</td>
+        <td>${esc(p['Playing Role'])}</td>
+        <td>${esc(p['Batting Style'])}</td>
+        <td>${esc(p['Bowling Style'])}</td>
+        <td>${p['Photo URL'] ? `<a href="${esc(p['Photo URL'])}" target="_blank"><img class="thumb" src="${esc(p['Photo URL'])}" alt="Photo" /></a>` : '-'}</td>
+        <td>${p['Payment Proof URL'] ? `<a href="${esc(p['Payment Proof URL'])}" target="_blank">View</a>` : '-'}</td>
+        <td>${esc(p['Transaction ID'])}</td>
+      </tr>`).join('');
+  }
+
+  function exportExcel() {
+    if (!players.length) { alert('No players to export yet.'); return; }
+    const rows = players.map((p, i) => ({
+      '#': i + 1,
+      'Timestamp': p['Timestamp'],
+      'Name': p['Name'],
+      'Age': p['Age'],
+      'Mobile': p['Mobile'],
+      'Playing Role': p['Playing Role'],
+      'Batting Style': p['Batting Style'],
+      'Bowling Style': p['Bowling Style'],
+      'Photo URL': p['Photo URL'],
+      'Payment Proof URL': p['Payment Proof URL'],
+      'Transaction ID': p['Transaction ID']
+    }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Players');
+    XLSX.writeFile(wb, 'cricket_players.xlsx');
+  }
+
+  function toBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve({
+        name: file.name,
+        type: file.type,
+        data: reader.result.split(',')[1]
+      });
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadQr() {
+    const f = $('qrFile').files[0];
+    if (!f) { $('qrMsg').textContent = 'Please choose an image first.'; return; }
+    const btn = $('uploadQrBtn');
+    btn.disabled = true;
+    $('qrMsg').textContent = 'Uploading...';
+    try {
+      const file = await toBase64(f);
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'uploadQr', password, file })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      $('qrMsg').textContent = 'QR code uploaded successfully. The registration form will now show it.';
+    } catch (err) {
+      $('qrMsg').textContent = 'Upload failed: ' + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  $('loginBtn').addEventListener('click', async () => {
+    password = $('pwd').value;
+    $('loginErr').textContent = '';
+    try {
+      await loadPlayers();
+      $('loginCard').classList.add('hidden');
+      $('adminArea').classList.remove('hidden');
+    } catch (err) {
+      $('loginErr').textContent = err.message === 'Wrong password' ? 'Wrong password.' : 'Could not load data: ' + err.message;
+    }
+  });
+
+  $('pwd').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click(); });
+  $('refreshBtn').addEventListener('click', () => loadPlayers().catch(err => alert(err.message)));
+  $('exportBtn').addEventListener('click', exportExcel);
+  $('uploadQrBtn').addEventListener('click', uploadQr);
+</script>
+</body>
+</html>

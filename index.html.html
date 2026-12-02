@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cricket Player Registration</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #eef3f7;
+    margin: 0;
+    padding: 20px;
+    color: #1f2933;
+  }
+  .card {
+    max-width: 640px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; color: #0b5d3b; }
+  .sub { color: #52606d; margin: 0 0 20px; font-size: 0.95rem; }
+  .field { margin-bottom: 16px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+  .req { color: #d64545; }
+  input[type="text"], input[type="number"], input[type="tel"], select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd2d9;
+    border-radius: 8px;
+    font-size: 1rem;
+    background: #fff;
+  }
+  input:focus, select:focus { outline: 2px solid #0b5d3b; border-color: transparent; }
+  .error { color: #d64545; font-size: 0.85rem; margin-top: 4px; display: none; }
+  .error.show { display: block; }
+  .file-box {
+    border: 2px dashed #9fb3c8;
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+    background: #f8fafc;
+  }
+  .preview { max-width: 140px; max-height: 140px; margin-top: 10px; border-radius: 8px; display: none; }
+  .preview.show { display: block; margin-left: auto; margin-right: auto; }
+  .qr-box { text-align: center; background: #f8fafc; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  .qr-box img { width: 200px; height: 200px; object-fit: contain; border: 1px solid #cbd2d9; border-radius: 8px; background: #fff; }
+  .qr-box p { margin: 8px 0 0; font-size: 0.9rem; color: #52606d; }
+  .amount { font-weight: 700; color: #0b5d3b; font-size: 1.1rem; }
+  button {
+    width: 100%;
+    padding: 12px;
+    background: #0b5d3b;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { background: #084a2f; }
+  .success {
+    display: none;
+    text-align: center;
+    padding: 30px 10px;
+  }
+  .success h2 { color: #0b5d3b; }
+  .summary { text-align: left; background: #f8fafc; border-radius: 8px; padding: 14px; margin-top: 16px; font-size: 0.95rem; }
+  .summary div { margin-bottom: 6px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="card" id="formCard">
+  <h1>Cricket Player Registration</h1>
+  <p class="sub">Please fill in all the details carefully. (<span class="req">*</span> = required)</p>
+
+  <form id="regForm" novalidate>
+
+    <div class="field">
+      <label for="name">Player Name <span class="req">*</span></label>
+      <input type="text" id="name" placeholder="Your full name" />
+      <div class="error" id="nameErr">Please enter your name.</div>
+    </div>
+
+    <div class="field">
+      <label for="age">Age <span class="req">*</span></label>
+      <input type="number" id="age" min="5" max="80" placeholder="Your age" />
+      <div class="error" id="ageErr">Age must be between 5 and 80.</div>
+    </div>
+
+    <div class="field">
+      <label for="mobile">Mobile Number <span class="req">*</span></label>
+      <input type="tel" id="mobile" maxlength="10" placeholder="10-digit mobile number" />
+      <div class="error" id="mobileErr">Please enter a valid 10-digit mobile number.</div>
+    </div>
+
+    <div class="field">
+      <label for="role">Playing Role <span class="req">*</span></label>
+      <select id="role">
+        <option value="">-- Select --</option>
+        <option>Batsman</option>
+        <option>Bowler</option>
+        <option>All-rounder</option>
+        <option>Wicket-keeper</option>
+      </select>
+      <div class="error" id="roleErr">Please select a playing role.</div>
+    </div>
+
+    <div class="field">
+      <label for="batting">Batting Style <span class="req">*</span></label>
+      <select id="batting">
+        <option value="">-- Select --</option>
+        <option>Right-hand bat</option>
+        <option>Left-hand bat</option>
+        <option>Does not bat</option>
+      </select>
+      <div class="error" id="battingErr">Please select a batting style.</div>
+    </div>
+
+    <div class="field">
+      <label for="bowling">Bowling Style <span class="req">*</span></label>
+      <select id="bowling">
+        <option value="">-- Select --</option>
+        <option>Right-arm</option>
+        <option>Left-arm</option>
+      </select>
+      <div class="error" id="bowlingErr">Please select a bowling style.</div>
+    </div>
+
+    <div class="field">
+      <label>Player Photo (Live Selfie) <span class="req">*</span></label>
+      <div class="file-box">
+        <button type="button" id="openCamBtn">Open Camera &amp; Take Selfie</button>
+        <div id="camArea" class="hidden">
+          <video id="video" autoplay playsinline muted style="width:100%;max-width:320px;border-radius:8px;"></video>
+          <br /><br />
+          <button type="button" id="snapBtn">Capture Photo</button>
+        </div>
+        <canvas id="canvas" class="hidden"></canvas>
+        <img id="photoPreview" class="preview" alt="Selfie preview" />
+        <br />
+        <button type="button" id="retakeBtn" class="hidden" style="margin-top:10px;">Retake Selfie</button>
+      </div>
+      <div class="error" id="photoErr">Please take a live selfie.</div>
+    </div>
+
+    <div class="field">
+      <label>Payment <span class="req">*</span></label>
+      <div class="qr-box">
+        <img id="qrImg" alt="Payment QR Code" onerror="this.alt='Place your QR image as qr.png in this folder';this.style.opacity='0.3';" />
+        <p>Scan this QR code to make the payment</p>
+        <p class="amount">Fee: Rs. ____ (enter amount here)</p>
+      </div>
+      <label for="paymentProof">Upload Payment Screenshot <span class="req">*</span></label>
+      <div class="file-box">
+        <input type="file" id="paymentProof" accept="image/*,application/pdf" />
+        <img id="proofPreview" class="preview" alt="Payment proof preview" />
+      </div>
+      <div class="error" id="proofErr">Please upload your payment screenshot.</div>
+    </div>
+
+    <div class="field">
+      <label for="txnId">Transaction ID / UTR (optional)</label>
+      <input type="text" id="txnId" placeholder="Transaction ID" />
+    </div>
+
+    <button type="submit">Submit Registration</button>
+  </form>
+</div>
+
+<div class="card success" id="successCard">
+  <h2>Registration Successful!</h2>
+  <p>We have received your details. Thank you.</p>
+  <div class="summary" id="summary"></div>
+  <br />
+  <button onclick="location.reload()">New Registration</button>
+</div>
+
+<script>
+  const form = document.getElementById('regForm');
+
+  // Live selfie capture (front camera only, no gallery upload)
+  let capturedPhoto = null;
+  let stream = null;
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas');
+  const camArea = document.getElementById('camArea');
+  const openCamBtn = document.getElementById('openCamBtn');
+  const retakeBtn = document.getElementById('retakeBtn');
+
+  openCamBtn.addEventListener('click', async () => {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+      video.srcObject = stream;
+      camArea.classList.remove('hidden');
+      openCamBtn.classList.add('hidden');
+    } catch (err) {
+      alert('Camera could not be opened. Please allow camera permission. The page must be opened over HTTPS (or localhost).');
+    }
+  });
+
+  document.getElementById('snapBtn').addEventListener('click', () => {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(blob => {
+      capturedPhoto = new File([blob], 'live_selfie.jpg', { type: 'image/jpeg' });
+      const img = document.getElementById('photoPreview');
+      img.src = URL.createObjectURL(blob);
+      img.classList.add('show');
+      stopCamera();
+      camArea.classList.add('hidden');
+      retakeBtn.classList.remove('hidden');
+      showError('photoErr', false);
+    }, 'image/jpeg', 0.9);
+  });
+
+  retakeBtn.addEventListener('click', () => {
+    capturedPhoto = null;
+    document.getElementById('photoPreview').classList.remove('show');
+    retakeBtn.classList.add('hidden');
+    openCamBtn.classList.remove('hidden');
+  });
+
+  function stopCamera() {
+    if (stream) {
+      stream.getTracks().forEach(t => t.stop());
+      stream = null;
+    }
+  }
+
+  // Payment proof preview (PDFs get no preview)
+  document.getElementById('paymentProof').addEventListener('change', e => {
+    previewFile(e.target.files[0], 'proofPreview');
+  });
+
+  function previewFile(file, imgId) {
+    const img = document.getElementById(imgId);
+    if (file && file.type.startsWith('image/')) {
+      img.src = URL.createObjectURL(file);
+      img.classList.add('show');
+    } else {
+      img.src = '';
+      img.classList.remove('show');
+    }
+  }
+
+  // Allow only digits in the mobile field
+  document.getElementById('mobile').addEventListener('input', e => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+  });
+
+  function showError(id, show) {
+    document.getElementById(id).classList.toggle('show', show);
+  }
+
+  function validate() {
+    const v = {
+      name: document.getElementById('name').value.trim(),
+      age: Number(document.getElementById('age').value),
+      mobile: document.getElementById('mobile').value.trim(),
+      role: document.getElementById('role').value,
+      batting: document.getElementById('batting').value,
+      bowling: document.getElementById('bowling').value,
+      photo: capturedPhoto,
+      proof: document.getElementById('paymentProof').files[0]
+    };
+
+    const checks = [
+      ['nameErr', v.name.length > 0],
+      ['ageErr', v.age >= 5 && v.age <= 80],
+      ['mobileErr', /^[6-9]\d{9}$/.test(v.mobile)],
+      ['roleErr', !!v.role],
+      ['battingErr', !!v.batting],
+      ['bowlingErr', !!v.bowling],
+      ['photoErr', !!v.photo],
+      ['proofErr', !!v.proof]
+    ];
+
+    let ok = true;
+    checks.forEach(([id, pass]) => {
+      showError(id, !pass);
+      if (!pass) ok = false;
+    });
+    return ok ? v : null;
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = validate();
+    if (!data) return;
+
+    const btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+    try {
+      await sendRegistration(data);
+    } catch (err) {
+      alert('Submission failed. Please check your internet connection and try again.');
+      btn.disabled = false;
+      btn.textContent = 'Submit Registration';
+      return;
+    }
+
+    const txn = document.getElementById('txnId').value.trim();
+
+    document.getElementById('summary').innerHTML = `
+      <div><strong>Name:</strong> ${escapeHtml(data.name)}</div>
+      <div><strong>Age:</strong> ${data.age}</div>
+      <div><strong>Mobile:</strong> ${data.mobile}</div>
+      <div><strong>Playing Role:</strong> ${data.role}</div>
+      <div><strong>Batting Style:</strong> ${data.batting}</div>
+      <div><strong>Bowling Style:</strong> ${data.bowling}</div>
+      <div><strong>Photo:</strong> Live selfie captured</div>
+      <div><strong>Payment Screenshot:</strong> ${escapeHtml(data.proof.name)}</div>
+      <div><strong>Transaction ID:</strong> ${txn ? escapeHtml(txn) : '-'}</div>
+    `;
+
+    document.getElementById('formCard').classList.add('hidden');
+    document.getElementById('successCard').style.display = 'block';
+    window.scrollTo(0, 0);
+  });
+
+  // ===== Backend connection =====
+  // Paste the Web App URL from Google Apps Script here
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwy_kQQJmPMxW1Ayfh11pGQ6BZu6QQ7MIitJCW7EKSnjhQrIBcQTM9OqGqszKu_8UIIJw/exec';
+
+  // Load the payment QR uploaded by the admin
+  fetch(SCRIPT_URL + '?action=qr')
+    .then(r => r.json())
+    .then(d => { if (d.qrUrl) document.getElementById('qrImg').src = d.qrUrl.replace('uc?export=view&id=', 'thumbnail?sz=w1000&id='); })
+    .catch(() => {});
+
+  function toBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve({
+        name: file.name,
+        type: file.type,
+        data: reader.result.split(',')[1]
+      });
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function sendRegistration(d) {
+    const payload = {
+      action: 'register',
+      name: d.name,
+      age: d.age,
+      mobile: d.mobile,
+      role: d.role,
+      batting: d.batting,
+      bowling: d.bowling,
+      txn: document.getElementById('txnId').value.trim(),
+      photo: await toBase64(d.photo),
+      proof: await toBase64(d.proof)
+    };
+    const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+    const out = await res.json();
+    if (out.error) throw new Error(out.error);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[c]);
+  }
+</script>
+</body>
+</html>
