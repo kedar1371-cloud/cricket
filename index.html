@@ -392,6 +392,7 @@ fetch(SCRIPT_URL + '?action=fee')
       bowling: d.bowling,
       txn: document.getElementById('txnId').value.trim(),
            jersey: document.getElementById('jersey').value.trim(),
+           jerseySize: document.getElementById('jerseySize').value,
       card: document.getElementById('cardNo').value.trim(),
       photo: await toBase64(d.photo),
       proof: await toBase64(d.proof)
