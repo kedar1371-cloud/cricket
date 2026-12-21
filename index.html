@@ -84,8 +84,8 @@
 
     <div class="field">
       <label for="name">Player Name <span class="req">*</span></label>
-      <input type="text" id="name" placeholder="Your full name" />
-      <div class="error" id="nameErr">Please enter your name.</div>
+            <input type="text" id="name" placeholder="Name in English, e.g. Kedar Patil" />
+      <div class="error" id="nameErr">Please enter your name in English letters only.</div>
     </div>
 
     <div class="field">
@@ -296,7 +296,7 @@
     };
 
     const checks = [
-      ['nameErr', v.name.length > 0],
+      ['nameErr', /^[A-Za-z][A-Za-z .]*$/.test(v.name)],
       ['ageErr', v.age >= 5 && v.age <= 80],
       ['mobileErr', /^[6-9]\d{9}$/.test(v.mobile)],
       ['roleErr', !!v.role],
@@ -305,7 +305,8 @@
       ['photoErr', !!v.photo],
       ['proofErr', !!v.proof],
       ['jerseyErr', document.getElementById('jersey').value !== ''],
-      ['cardErr', document.getElementById('cardNo').value.trim() !== '']
+      ['cardErr', document.getElementById('cardNo').value.trim() !== ''],
+           ['jerseySizeErr', document.getElementById('jerseySize').value !== '']
     ];
 
     let ok = true;
