@@ -121,7 +121,7 @@
              </div>
     <div class="field">
       <label for="cardNo">Association Card Number <span class="req">*</span></label>
-      <input type="text" id="cardNo" placeholder="Association card number" />
+           <input type="text" id="cardNo" placeholder="Association card number (English letters & numbers)" oninput="this.value=this.value.replace(/[^A-Za-z0-9\-\/]/g,'')" />
       <div class="error" id="cardErr">Please enter association card number.</div>
     </div>
    <div class="field">
@@ -189,8 +189,8 @@
     </div>
 
     <div class="field">
-      <label for="txnId">Transaction ID / UTR (optional)</label>
-      <input type="text" id="txnId" placeholder="Transaction ID" />
+      <label for="txnId">      <label for="txnId">Transaction ID / UTR <span class="req">*</span></label>
+            <input type="text" id="txnId" placeholder="Transaction ID (English letters & numbers)" oninput="this.value=this.value.replace(/[^A-Za-z0-9\-\/]/g,'')" />
     </div>
 
     <button type="submit">Submit Registration</button>
