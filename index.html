@@ -194,11 +194,11 @@
     </div>
 
     <div class="field">
-      <label for="txnId">      <label for="txnId">Transaction ID / UTR <span class="req">*</span></label>
+                <label for="txnId">Transaction ID / UTR <span class="req">*</span></label>
             <input type="text" id="txnId" placeholder="Transaction ID (English letters & numbers)" oninput="this.value=this.value.replace(/[^A-Za-z0-9\-\/]/g,'')" />
     </div>
 
-    <button type="submit">Submit Registration</button>
+       <button type="submit" id="submitBtn" style="display:none;">Submit Registration</button>
   </form>
 </div>
 
@@ -264,7 +264,10 @@
     }
   }
 
-  // Payment proof preview (PDFs get no preview)
+    // Show submit button only after Transaction ID is entered
+  document.getElementById('txnId').addEventListener('input', e => {
+    document.getElementById('submitBtn').style.display = e.target.value.trim() ? 'inline-block' : 'none';
+  });
   document.getElementById('paymentProof').addEventListener('change', e => {
     previewFile(e.target.files[0], 'proofPreview');
   });
