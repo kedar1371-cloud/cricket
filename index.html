@@ -119,6 +119,11 @@
       </select>
       <div class="error" id="jerseySizeErr">Please select jersey size.</div>
              </div>
+       <div class="field">
+      <label for="village">Village (Gaav) Name <span class="req">*</span></label>
+      <input type="text" id="village" placeholder="Village name (English letters)" oninput="this.value=this.value.replace(/[^A-Za-z .]/g,'')" />
+      <div class="error" id="villageErr">Please enter village name in English.</div>
+    </div>
     <div class="field">
       <label for="cardNo">Association Card Number <span class="req">*</span></label>
            <input type="text" id="cardNo" placeholder="Association card number (English letters & numbers)" oninput="this.value=this.value.replace(/[^A-Za-z0-9\-\/]/g,'')" />
@@ -306,7 +311,8 @@
       ['proofErr', !!v.proof],
       ['jerseyErr', document.getElementById('jersey').value !== ''],
       ['cardErr', document.getElementById('cardNo').value.trim() !== ''],
-           ['jerseySizeErr', document.getElementById('jerseySize').value !== '']
+               ['jerseySizeErr', document.getElementById('jerseySize').value !== ''],
+      ['villageErr', document.getElementById('village').value.trim() !== ''],
     ];
 
     let ok = true;
@@ -393,6 +399,7 @@ fetch(SCRIPT_URL + '?action=fee')
       txn: document.getElementById('txnId').value.trim(),
            jersey: document.getElementById('jersey').value.trim(),
            jerseySize: document.getElementById('jerseySize').value,
+           village: document.getElementById('village').value.trim(),
       card: document.getElementById('cardNo').value.trim(),
       photo: await toBase64(d.photo),
       proof: await toBase64(d.proof)
