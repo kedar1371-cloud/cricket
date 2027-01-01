@@ -76,6 +76,13 @@
 <body>
 
 <div class="card" id="formCard">
+ <script>
+  // Registration closes on 5 Jan 2027, 11:59 PM IST
+  const CLOSE_AT = new Date('2027-01-05T23:59:00+05:30');
+  if (new Date() > CLOSE_AT) {
+    document.getElementById('formCard').innerHTML = '<h1>Registration Closed</h1><p class="sub">Registration band jhali aahe. Dhanyavad.</p>';
+  }
+</script>
   <p style="text-align:center;font-weight:700;color:#0b5d3b;margin:0 0 6px;">Mobile Repair &amp; Accessories Association</p>
  <h1>Cricket Player Registration</h1>
   <p class="sub">Please fill in all the details carefully. (<span class="req">*</span> = required)</p>
@@ -183,7 +190,7 @@
       <div class="qr-box">
       <img id="qrImg" src="qr.jpg" alt="Payment QR Code" style="width:260px;height:auto;max-width:100%;border:1px solid #cbd2d9;border-radius:8px;background:#fff;" />
                       <p>Scan this QR code to make the payment</p>
-        <p class="amount">Fee: Rs. 500</p>
+        <p class="amount">Fee: Rs. 350</p>
       </div>
       <label for="paymentProof">Upload Payment Screenshot <span class="req">*</span></label>
       <div class="file-box">
